@@ -27,6 +27,11 @@ if (JAVACC_FOUND)
     endif()
 endif()
 
+set_source_files_properties(
+    ${PROJECT_SOURCE_DIR}/vhdlparser/ParseException.cc
+    PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON
+)
+
 add_custom_command(
     COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/vhdlparser/vhdl_adj.py ${PROJECT_SOURCE_DIR}/vhdlparser/VhdlParser.cc ${GENERATED_SRC}/VhdlParser_adj.cc
     DEPENDS ${PROJECT_SOURCE_DIR}/vhdlparser/VhdlParser.cc ${PROJECT_SOURCE_DIR}/vhdlparser/vhdl_adj.py

@@ -134,7 +134,7 @@ static const char *getSvgBgPen(struct ADrawTag *ctx)
  * needs to be multiplied by the font point size and divided by
  * 1000 to give a value in device dependent units.
  */
-static int getSpace(struct ADrawTag *ctx, long thousanths)
+static int getSvgSpace(struct ADrawTag *ctx, long thousanths)
 {
     return ((thousanths * getSvgCtx(ctx)->fontPoints) + 500) / 1000;
 }
@@ -166,7 +166,7 @@ static void arcPoint(float         cx,
 
 /** Write out a line of text, escaping special characters.
  */
-static void writeEscaped(struct ADrawTag *ctx, const char *string)
+static void writeSvgEscaped(struct ADrawTag *ctx, const char *string)
 {
     FILE *f = getSvgFile(ctx);
 
@@ -261,13 +261,13 @@ unsigned int SvgTextWidth(struct ADrawTag *ctx,
         string++;
     }
 
-    return getSpace(ctx, width);
+    return getSvgSpace(ctx, width);
 }
 
 
 int SvgTextHeight(struct ADrawTag *ctx)
 {
-    return getSpace(ctx, SvgHelvetica.ascender - SvgHelvetica.descender);
+    return getSvgSpace(ctx, SvgHelvetica.ascender - SvgHelvetica.descender);
 }
 
 
@@ -305,12 +305,12 @@ void SvgTextR(struct ADrawTag *ctx,
 
     svgRect(ctx, getSvgBgPen(ctx), x - 2, y - SvgTextHeight(ctx) + 1, x + SvgTextWidth(ctx, string), y - 1);
 
-    y += getSpace(ctx, SvgHelvetica.descender);
+    y += getSvgSpace(ctx, SvgHelvetica.descender);
 
     fprintf(getSvgFile(ctx),
             "<text x=\"%u\" y=\"%u\" textLength=\"%u\" font-family=\"Helvetica\" font-size=\"%u\" fill=\"%s\">\n",
             x - 1, y, SvgTextWidth(ctx, string), context->fontPoints, context->penColName);
-    writeEscaped(ctx, string);
+    writeSvgEscaped(ctx, string);
     fprintf(getSvgFile(ctx), "\n</text>\n");
 }
 
@@ -324,12 +324,12 @@ void SvgTextL(struct ADrawTag *ctx,
 
     svgRect(ctx, getSvgBgPen(ctx), x - (SvgTextWidth(ctx, string) + 2), y - SvgTextHeight(ctx) + 1, x, y - 1);
 
-    y += getSpace(ctx, SvgHelvetica.descender);
+    y += getSvgSpace(ctx, SvgHelvetica.descender);
 
     fprintf(getSvgFile(ctx),
             "<text x=\"%u\" y=\"%u\" textLength=\"%u\" font-family=\"Helvetica\" font-size=\"%u\" fill=\"%s\" text-anchor=\"end\">\n",
             x, y, SvgTextWidth(ctx, string), context->fontPoints, context->penColName);
-    writeEscaped(ctx, string);
+    writeSvgEscaped(ctx, string);
     fprintf(getSvgFile(ctx), "\n</text>\n");
 
 
@@ -346,12 +346,12 @@ void SvgTextC(struct ADrawTag *ctx,
 
     svgRect(ctx, getSvgBgPen(ctx), x - (hw + 2), y - SvgTextHeight(ctx) + 1, x + hw, y - 1);
 
-    y += getSpace(ctx, SvgHelvetica.descender);
+    y += getSvgSpace(ctx, SvgHelvetica.descender);
 
     fprintf(getSvgFile(ctx),
             "<text x=\"%u\" y=\"%u\" textLength=\"%u\" font-family=\"Helvetica\" font-size=\"%u\" fill=\"%s\" text-anchor=\"middle\">\n\n",
             x, y, SvgTextWidth(ctx, string), context->fontPoints, context->penColName);
-    writeEscaped(ctx, string);
+    writeSvgEscaped(ctx, string);
     fprintf(getSvgFile(ctx), "\n</text>\n");
 }
 

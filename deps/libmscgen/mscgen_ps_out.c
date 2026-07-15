@@ -132,14 +132,14 @@ static FILE *getPsFile(struct ADrawTag *ctx)
  * needs to be multiplied by the font point size and divided by
  * 1000 to give a value in device dependent units.
  */
-static int getSpace(struct ADrawTag *ctx, long thousanths)
+static int getPsSpace(struct ADrawTag *ctx, long thousanths)
 {
     return ((thousanths * getPsCtx(ctx)->fontPoints) + 500) / 1000;
 }
 
 /** Write out a line of text, escaping special characters.
  */
-static void writeEscaped(struct ADrawTag *ctx, const char *string)
+static void writePsEscaped(struct ADrawTag *ctx, const char *string)
 {
     FILE *f = getPsFile(ctx);
 
@@ -207,13 +207,13 @@ unsigned int PsTextWidth(struct ADrawTag *ctx,
         string++;
     }
 
-    return getSpace(ctx, width);
+    return getPsSpace(ctx, width);
 }
 
 
 int PsTextHeight(struct ADrawTag *ctx)
 {
-    return getSpace(ctx, PsHelvetica.ascender - PsHelvetica.descender);
+    return getPsSpace(ctx, PsHelvetica.ascender - PsHelvetica.descender);
 }
 
 
@@ -272,7 +272,7 @@ void PsTextR(struct ADrawTag *ctx,
 
     /* Push the string and get its width */
     fprintf(getPsFile(ctx), "(");
-    writeEscaped(ctx, string);
+    writePsEscaped(ctx, string);
     fprintf(getPsFile(ctx), ") dup stringwidth\n");
 
     /* Draw the background box */
@@ -285,13 +285,13 @@ void PsTextR(struct ADrawTag *ctx,
                             "0 %d rlineto "       /* To top right */
                             "neg 0 rlineto "      /* Back to bottom left */
                             "closepath fill\n",   /* Done */
-                            x, 0-y - getSpace(ctx, PsHelvetica.descender),
-                            getSpace(ctx, PsHelvetica.ascender));
+                            x, 0-y - getPsSpace(ctx, PsHelvetica.descender),
+                            getPsSpace(ctx, PsHelvetica.ascender));
 
     /* Restore pen and show the string */
     setColour(ctx, context->penColour);
     fprintf(getPsFile(ctx), "%d %d moveto show\n",
-                             x, 0-y - getSpace(ctx, PsHelvetica.descender));
+                             x, 0-y - getPsSpace(ctx, PsHelvetica.descender));
 }
 
 
@@ -310,8 +310,8 @@ void PsTextL(struct ADrawTag *ctx,
     fprintf(getPsFile(ctx),
             "%d %d moveto "
             "(",
-            x, 0-y - getSpace(ctx, PsHelvetica.descender));
-    writeEscaped(ctx, string);
+            x, 0-y - getPsSpace(ctx, PsHelvetica.descender));
+    writePsEscaped(ctx, string);
     fprintf(getPsFile(ctx),
             ") dup stringwidth "
             "pop "  /* Ignore y value */
@@ -331,7 +331,7 @@ void PsTextC(struct ADrawTag *ctx,
 
     /* Push the string and get its width */
     fprintf(getPsFile(ctx), "(");
-    writeEscaped(ctx, string);
+    writePsEscaped(ctx, string);
     fprintf(getPsFile(ctx), ") dup stringwidth\n");
 
     /* Draw the background box */
@@ -346,12 +346,12 @@ void PsTextC(struct ADrawTag *ctx,
                             "neg 0 rlineto "           /* Back to bottom left */
                             "closepath fill\n",        /* Done */
                             x, 0-y,
-                            getSpace(ctx, PsHelvetica.ascender));
+                            getPsSpace(ctx, PsHelvetica.ascender));
 
     /* Restore pen and show the string */
     setColour(ctx, context->penColour);
     fprintf(getPsFile(ctx), "%d %d moveto dup stringwidth pop 2 div neg 0 rmoveto show\n",
-                             x, 0-y - getSpace(ctx, PsHelvetica.descender));
+                             x, 0-y - getPsSpace(ctx, PsHelvetica.descender));
 }
 
 
